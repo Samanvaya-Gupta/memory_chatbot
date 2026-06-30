@@ -8,7 +8,7 @@ I treat memory as durable user facts that are likely to matter across future con
 
 For each user message, the bot first generates the reply, then runs extraction on the user's message and stores any durable facts it finds. That means the common user-visible answer path is one LLM call, and memory extraction is a second LLM call after the reply. Deterministic facts like name and age are also extracted locally with regex, which costs basically nothing and makes common identity memory more reliable.
 
-## Step 5: Job Change Storage
+## Job Change Storage
 
 When the user says they changed jobs, extraction should produce a work identity fact with the `identity:work` memory key. `remember()` embeds the new fact, finds active memories for the same user, and checks whether any active fact has the same memory key. If an older active work fact exists, the new row is inserted and the old row is marked `superseded_by` the new row, so the old job remains in the database for audit but is excluded from future retrieval.
 
