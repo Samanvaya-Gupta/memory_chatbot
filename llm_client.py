@@ -106,10 +106,13 @@ def _mistral_chat(messages, max_tokens):
 
     try:
         from mistralai import Mistral
-    except ImportError as exc:
-        raise RuntimeError(
-            "The mistralai package is not installed. Run: pip install -r requirements.txt"
-        ) from exc
+    except ImportError:
+        try:
+            from mistralai.client import Mistral
+        except ImportError as exc:
+            raise RuntimeError(
+                "Could not import the Mistral SDK. Run: python -m pip install -r requirements.txt"
+            ) from exc
 
     client = Mistral(api_key=api_key)
     resp = client.chat.complete(
