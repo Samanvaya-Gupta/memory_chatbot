@@ -14,6 +14,8 @@ The project is intentionally lightweight: no vector database, no framework, and 
 - Superseding logic for changed facts, so newer age/work/name values replace older active ones
 - SQLite persistence in `memory.db`
 - Short, direct chatbot replies
+- Fixed bot-info response for questions like "who are you?"
+- Reset commands for one memory id or all stored memories
 
 ## Quick Start
 
@@ -36,7 +38,7 @@ Example session:
 ```text
 Enter memory id: demo
 LLM: ollama local (mistral:latest at http://localhost:11434)
--- chatting with memory id 'demo'. Type /exit to quit, /reset to clear this memory. --
+-- chatting with memory id 'demo'. Type /help for commands. --
 
 [demo] You: my name is Saanch and I am 19 years old
 Bot: Nice to meet you, Saanch.
@@ -45,7 +47,17 @@ Bot: Nice to meet you, Saanch.
 Bot: You are 19 years old.
 ```
 
-Use `/exit` to quit and `/reset` to clear memory and chat history for the current memory id.
+Use `/exit` to quit and `/help` to see commands.
+
+## Chat Commands
+
+| Command | Description |
+| --- | --- |
+| `/help` | Show available commands. |
+| `/exit` or `/quit` | Quit the chatbot. |
+| `/reset` | Clear memory and chat history for the current memory id. |
+| `/reset <memory id>` | Clear memory and chat history for a specific person/memory id. |
+| `/reset-all` or `/reset all` | Clear memory and chat history for everyone. Requires typing `RESET ALL` to confirm. |
 
 ## Cloud Mistral Mode
 
@@ -103,6 +115,14 @@ Common identity memories get stable slot keys:
 - `identity:work`
 
 When a new fact has the same slot key as an existing active fact, the old fact is marked as superseded and excluded from future retrieval. This keeps updates like `Age: 19` to `Age: 20` clean.
+
+## Bot Information Reply
+
+For bot-information questions such as "who are you?" or "what is your name?", the chatbot returns exactly:
+
+```text
+Hello Sammi, I am a model designed to help with information and tasks. How can I assist you today?
+```
 
 ## Retrieval
 

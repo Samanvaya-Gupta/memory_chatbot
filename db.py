@@ -135,3 +135,11 @@ def clear_user(user_id):
     conn.execute("DELETE FROM memories WHERE user_id = ?", (user_id,))
     conn.commit()
     conn.close()
+
+
+def clear_all():
+    conn = get_conn()
+    conn.execute("DELETE FROM turns")
+    conn.execute("DELETE FROM memories")
+    conn.commit()
+    conn.close()

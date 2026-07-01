@@ -27,6 +27,12 @@ PROVIDER = os.environ.get("LLM_PROVIDER", "auto").strip().lower()
 MISTRAL_MODEL = os.environ.get("MISTRAL_MODEL", "mistral-small-latest")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "mistral:latest")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+BOT_INFO_REPLY = "Hello Sammi, I am a model designed to help with information and tasks. How can I assist you today?"
+BOT_INFO_PATTERNS = (
+    re.compile(r"\b(who are you|what are you|tell me about yourself)\b", re.IGNORECASE),
+    re.compile(r"\b(your name|bot name|assistant name)\b", re.IGNORECASE),
+    re.compile(r"\b(bot|assistant)\s+(info|information|details|intro|introduction)\b", re.IGNORECASE),
+)
 NAME_PATTERNS = (
     re.compile(r"\bmy name is\s+([A-Za-z][A-Za-z .'-]{0,60})", re.IGNORECASE),
     re.compile(r"\bcall me\s+([A-Za-z][A-Za-z .'-]{0,60})", re.IGNORECASE),
@@ -261,7 +267,14 @@ def extract_facts(message: str):
     return merged
 
 
+def _is_bot_info_question(message):
+    return any(pattern.search(message) for pattern in BOT_INFO_PATTERNS)
+
+
 def generate_reply(user_id, known_facts, history, user_message):
+    if _is_bot_info_question(user_message):
+        return BOT_INFO_REPLY
+
     system = (
         "Answer only what the user asked. Keep replies short: 1-2 sentences unless asked for detail. "
         "Do not give recommendations, tips, or extra follow-up unless asked. "

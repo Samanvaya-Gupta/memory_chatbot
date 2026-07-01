@@ -3,6 +3,16 @@ import memory_engine
 import llm_client
 
 
+def print_help(user_id):
+    print("Commands:")
+    print("  /exit              quit")
+    print(f"  /reset             clear memory and chat history for '{user_id}'")
+    print("  /reset <id>        clear memory and chat history for a specific memory id")
+    print("  /reset-all         clear memory and chat history for everyone")
+    print("  /reset all         same as /reset-all")
+    print("  /help              show this help\n")
+
+
 def main():
     db.init_db()
     try:
@@ -16,7 +26,7 @@ def main():
         print("memory id required.")
         return
     print(f"LLM: {llm_client.provider_status()}")
-    print(f"-- chatting with memory id '{user_id}'. Type /exit to quit, /reset to clear this memory. --\n")
+    print(f"-- chatting with memory id '{user_id}'. Type /help for commands. --\n")
 
     while True:
         try:
@@ -30,9 +40,28 @@ def main():
 
         if msg in ("/exit", "/quit"):
             break
+        if msg == "/help":
+            print_help(user_id)
+            continue
         if msg == "/reset":
             db.clear_user(user_id)
             print(f"Cleared memory and chat history for '{user_id}'.\n")
+            continue
+        if msg in ("/reset-all", "/reset all"):
+            confirm = input("Type RESET ALL to clear memory for everyone: ").strip()
+            if confirm == "RESET ALL":
+                db.clear_all()
+                print("Cleared memory and chat history for everyone.\n")
+            else:
+                print("Reset all cancelled.\n")
+            continue
+        if msg.startswith("/reset "):
+            target_id = msg.removeprefix("/reset ").strip()
+            if not target_id:
+                print("Usage: /reset <memory id>\n")
+                continue
+            db.clear_user(target_id)
+            print(f"Cleared memory and chat history for '{target_id}'.\n")
             continue
         if not msg:
             continue
