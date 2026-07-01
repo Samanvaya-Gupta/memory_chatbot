@@ -99,7 +99,10 @@ def provider_status():
 def _mistral_chat(messages, max_tokens):
     api_key = os.environ.get("MISTRAL_API_KEY")
     if not api_key:
-        raise RuntimeError("MISTRAL_API_KEY is not set.")
+        raise RuntimeError(
+            "MISTRAL_API_KEY is not set. Copy .env.example to .env, set "
+            "LLM_PROVIDER=mistral, and paste your own Mistral API key."
+        )
 
     try:
         from mistralai import Mistral

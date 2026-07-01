@@ -1,0 +1,22 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Local data
+memory.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local/editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Accidental terminal capture
+provider:

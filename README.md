@@ -4,6 +4,16 @@ A small CLI chatbot that remembers durable facts per user. It stores memories in
 
 The project is intentionally lightweight: no vector database, no framework, and no external embedding dependency. It is meant to show the full memory loop clearly.
 
+## Important: API Key Safety
+
+Do not commit your Mistral API key to GitHub. This CLI runs on the user's machine, so any key shipped with the code can be read by anyone who downloads the repo.
+
+For public GitHub use, choose one of these options:
+
+- Recommended: use local Ollama. No API key is needed.
+- Let each user provide their own `MISTRAL_API_KEY` in `.env`.
+- If you want users to use your paid API key, host a small backend/proxy that keeps the key on your server, then make this CLI call that server. Do not put your key in this repo.
+
 ## Features
 
 - Per-user memory isolation with a `memory id`
@@ -61,20 +71,49 @@ Use `/exit` to quit and `/help` to see commands.
 
 ## Cloud Mistral Mode
 
-Local Ollama is the default. To use the Mistral API instead:
+Local Ollama is the default. To use the Mistral API instead, each user should provide their own API key.
+
+Install the dependency:
 
 ```bash
 pip install -r requirements.txt
-export MISTRAL_API_KEY=your_key_here
+```
+
+Create a private `.env` file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and set:
+
+```env
+LLM_PROVIDER=mistral
+MISTRAL_API_KEY=paste_your_mistral_api_key_here
+MISTRAL_MODEL=mistral-small-latest
+```
+
+Then run:
+
+```bash
+python3 cli.py
+```
+
+You can also set the same values directly in the terminal instead of `.env`:
+
+```bash
+export MISTRAL_API_KEY=paste_your_mistral_api_key_here
 export LLM_PROVIDER=mistral
 python3 cli.py
 ```
 
-You can also put these values in a `.env` file beside the code:
+Keep your real `.env` private; it is ignored by git.
+
+Do not commit this:
 
 ```env
 LLM_PROVIDER=mistral
-MISTRAL_API_KEY=your_key_here
+MISTRAL_API_KEY=do_not_commit_your_real_key
 ```
 
 ## Configuration
